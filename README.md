@@ -1,42 +1,29 @@
 # Resume Analyzer
 
-Give Your Resume a Glow-Up ✨
+**What's Wrong With Your Resume.**
 
-A lightweight AI-powered tool that analyzes your resume against a specific job target and provides clear, actionable feedback—so you can apply with more confidence and better results.
+Paste your resume. Tell us the job. Get a list of fixes. That's it.
 
 **Live Demo:** [Resmyze](https://resmyze.pages.dev/)
 
-## Features
+## What We Check
 
-- **Job-Specific Analysis**  
-  Tailor feedback based on company name, job title, and job summary.
-
-- **Resume Upload**  
-  Upload a PDF and get instant insights.
-
-- **Overall Score**  
-  Quickly see how your resume performs at a glance.
-
-- **Detailed Breakdown**
-  - ATS Compatibility
-  - Writing Style
-  - Content Quality
-  - Structure & Formatting
-  - Skills Match
-
-- **Actionable Feedback**  
-  Practical suggestions you can actually apply—no vague advice.
+- **ATS** — does it survive the filter, or does it not exist?
+- **Tone** — does it sound like you, or like a LinkedIn bio?
+- **Content** — evidence, or filler?
+- **Structure** — flow, or a wall of text?
+- **Match** — this job, or a different one?
 
 ## How It Works
 
-1. Enter job details (company, title, summary)
-2. Upload your resume
-3. Get instant analysis and feedback
+1. **The job.** Paste the title and description. We use it as the yardstick.
+2. **Your resume.** PDF, one file.
+3. **The verdict.** Overall score plus line-by-line fixes.
 
 ## Notes
 
-- This is a **demo project**
-- Results are AI-generated and meant for guidance, not final judgment
+- Demo project.
+- AI-generated. Guidance, not gospel.
 
 ## Tech Stack
 

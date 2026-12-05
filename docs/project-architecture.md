@@ -4,17 +4,17 @@ One line: React Router 7 app using Puter.js for auth/storage/AI, rendered as SPA
 
 ## Stack
 
-| Layer              | Tech                                                                                        | Notes                                        |
-| ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Framework          | React 19, React Router 7, TypeScript                                                        | SPA mode (see react-router.config.ts).       |
-| Build/tooling      | Vite+ (Vite 8.3.4 via @voidzero-dev/vite-plus-core), vite-tsconfig-paths, @tailwindcss/vite | Unified toolchain via `vp`.                  |
-| Styling            | Tailwind CSS v4, tw-animate-css, class-variance-authority, clsx, tailwind-merge             | Global styles in app/app.css.                |
-| UI                 | Radix UI, lucide-react                                                                      | Components in app/components/.               |
-| State              | Zustand                                                                                     | app/lib/puter.ts store.                      |
-| Data/validation    | zod                                                                                         | app/data/schemas.ts.                         |
-| PDF                | pdfjs-dist, react-dropzone                                                                  | Resume upload/preview.                       |
-| Backend/services   | Puter.js (loaded via script in app/root.tsx)                                                | Auth, FS, KV, AI (no custom backend server). |
-| Formatting/linting | Vite+ (oxfmt/oxlint via vp)                                                                 | Migrated from Biome.                         |
+| Layer              | Tech                                                                   | Notes                                        |
+| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------- |
+| Framework          | React 19, React Router 7, TypeScript                                   | SPA mode (see react-router.config.ts).       |
+| Build/tooling      | Vite+ (Vite 8.3.4 via @voidzero-dev/vite-plus-core), @tailwindcss/vite | Unified toolchain via `vp`.                  |
+| Styling            | Tailwind CSS v4, tw-animate-css, clsx, tailwind-merge                  | Global styles in app/app.css.                |
+| UI                 | Radix UI, Hugeicons                                                    | Components in app/components/.               |
+| State              | Zustand                                                                | app/lib/puter.ts store.                      |
+| Data/validation    | zod                                                                    | app/data/schemas.ts.                         |
+| PDF                | react-dropzone                                                         | Resume upload/preview.                       |
+| Backend/services   | Puter.js (loaded via script in app/root.tsx)                           | Auth, FS, KV, AI (no custom backend server). |
+| Formatting/linting | Vite+ (oxfmt/oxlint via vp)                                            | Migrated from Biome.                         |
 
 ## Entry points
 
