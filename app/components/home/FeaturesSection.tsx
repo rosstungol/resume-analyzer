@@ -40,9 +40,8 @@ export function FeaturesSection() {
 			</ul>
 
 			<p className='mt-8 text-pretty'>
-				Each suggestion comes with the line it applies to and the reason it's
-				dragging your score down. No "try to be more concise". You'll see the
-				before and after.
+				Each category comes with the reason it's dragging your score down. No
+				"try to be more concise".
 			</p>
 		</section>
 	)

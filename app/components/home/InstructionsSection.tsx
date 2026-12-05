@@ -14,7 +14,7 @@ const steps = [
 	},
 	{
 		title: 'The verdict.',
-		body: 'Overall score plus line-by-line fixes. You’ll know exactly what to change before you hit send.',
+		body: 'Overall score plus category-level tips. You’ll know exactly what to change before you hit send.',
 	},
 ]
 
