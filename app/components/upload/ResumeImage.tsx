@@ -27,7 +27,7 @@ export const ResumeImage = ({
 				<path
 					d='M91.43,411.5c87.58,43.87,229.56,43.87,317.14,0s87.57-115,0-158.87-229.56-43.87-317.14,0S3.86,367.63,91.43,411.5Z'
 					style={{
-						fill: 'rgb(226, 226, 254)',
+						fill: 'rgb(255, 227, 227)',
 						opacity: 0.7,
 						transformOrigin: '250px 332.065px',
 					}}
@@ -222,7 +222,7 @@ export const ResumeImage = ({
 				<path
 					d='M378.63,267.25c.24-5.77,4.79-17.94,11.08-25.2s16.17-11.83,22.78-9.27c6.14,2.39,5.14,10.54-2.64,15.65s-19.43,11.47-23.13,20.7l-7.44,11.22Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '397.555px 256.206px',
 					}}
 					id='ellhhd750afcm'
@@ -255,7 +255,7 @@ export const ResumeImage = ({
 				<path
 					d='M380.53,290.18c.35-6,5.46-10.32,12.19-14.27,8-4.68,14.9-6.79,17.33-11.4s-1.92-9.82-10.17-7.07c-7,2.33-20.51,14.32-20.6,22.91Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '395px 273.428px',
 					}}
 					id='el7awdih9ynty'
@@ -335,7 +335,7 @@ export const ResumeImage = ({
 				<polygon
 					points='119.06 232.89 119.06 406.68 296.94 303.98 296.94 145.99 164.67 222.35 160.11 209.19 119.06 232.89'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '208px 276.335px',
 					}}
 					id='elv24vmj6l7aj'
@@ -983,7 +983,7 @@ export const ResumeImage = ({
 				<polygon
 					points='119.07 406.68 151.56 265.96 329.43 163.27 296.94 303.98 119.07 406.68'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '224.25px 284.975px',
 					}}
 					id='el2ab186vf09c'
@@ -1005,7 +1005,7 @@ export const ResumeImage = ({
 				id='freepik--Shadow--inject-2'
 				points='239.08 372.79 208.43 355.08 265.51 322.37 239.08 372.79'
 				style={{
-					fill: 'rgb(168, 159, 231)',
+					fill: 'rgb(255, 160, 160)',
 					transformOrigin: '236.97px 347.58px',
 				}}
 				className='animable'
@@ -1065,7 +1065,7 @@ export const ResumeImage = ({
 				<path
 					d='M249.87,239.36l4.23-2.44c.86-.5,1.57-.09,1.57.91v4.88a3.51,3.51,0,0,1-1.57,2.73l-4.23,2.44c-.87.5-1.57.09-1.57-.91v-4.88A3.47,3.47,0,0,1,249.87,239.36Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '251.985px 242.4px',
 					}}
 					id='el3akgs46b9xl'
@@ -1083,7 +1083,7 @@ export const ResumeImage = ({
 				<path
 					d='M249.87,256.39,254.1,254c.86-.5,1.57-.1,1.57.91v4.88a3.49,3.49,0,0,1-1.57,2.72l-4.23,2.44c-.87.5-1.57.1-1.57-.9v-4.89A3.46,3.46,0,0,1,249.87,256.39Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '251.985px 259.475px',
 					}}
 					id='elikjufiqz5ra'
@@ -1101,7 +1101,7 @@ export const ResumeImage = ({
 				<path
 					d='M249.87,273.42,254.1,271c.86-.5,1.57-.09,1.57.91v4.88a3.49,3.49,0,0,1-1.57,2.73l-4.23,2.44c-.87.5-1.57.09-1.57-.91v-4.88A3.46,3.46,0,0,1,249.87,273.42Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '251.985px 276.48px',
 					}}
 					id='elpof082kq6wc'
@@ -1119,7 +1119,7 @@ export const ResumeImage = ({
 				<path
 					d='M249.87,290.49,254.1,288c.86-.5,1.57-.09,1.57.91v4.89a3.49,3.49,0,0,1-1.57,2.72L249.87,299c-.87.5-1.57.09-1.57-.91v-4.88A3.46,3.46,0,0,1,249.87,290.49Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '251.985px 293.5px',
 					}}
 					id='el3m5wtvqj0f7'
@@ -1155,7 +1155,7 @@ export const ResumeImage = ({
 				<path
 					d='M250.26,334.6l25.56-14.76c1.09-.63,2-.18,2,1a4.22,4.22,0,0,1-2,3.27l-25.56,14.75c-1.08.63-2,.18-2-1A4.2,4.2,0,0,1,250.26,334.6Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '263.04px 329.35px',
 					}}
 					id='elluyqb08z9d'
@@ -1191,7 +1191,7 @@ export const ResumeImage = ({
 				<path
 					d='M250.26,317.58l13-7.5c1.08-.62,2-.18,2,1a4.23,4.23,0,0,1-2,3.26l-13,7.5c-1.08.62-2,.18-2-1A4.23,4.23,0,0,1,250.26,317.58Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '256.76px 315.96px',
 					}}
 					id='ela7rs7k4wnc4'
@@ -1209,7 +1209,7 @@ export const ResumeImage = ({
 				<path
 					d='M250.26,351.61l32.93-19c1.09-.63,2-.18,2,1a4.22,4.22,0,0,1-2,3.27l-32.93,19c-1.08.63-2,.18-2-1A4.23,4.23,0,0,1,250.26,351.61Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '266.725px 344.245px',
 					}}
 					id='elcuqtsqz8dw'
@@ -1227,7 +1227,7 @@ export const ResumeImage = ({
 				<polygon
 					points='296.22 129.1 296.22 146.13 288.84 154.64 296.21 154.64 296.22 171.67 373.63 126.97 373.63 84.41 296.22 129.1'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '331.235px 128.04px',
 					}}
 					id='el848f8km5cye'
@@ -1272,7 +1272,7 @@ export const ResumeImage = ({
 				<path
 					d='M306.86,174.06l4.23-2.45c.86-.5,1.57-.09,1.57.91v4.88a3.49,3.49,0,0,1-1.57,2.73l-4.23,2.44c-.87.5-1.57.09-1.57-.91v-4.88A3.46,3.46,0,0,1,306.86,174.06Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '308.975px 177.09px',
 					}}
 					id='elidm565ah159'
@@ -1326,7 +1326,7 @@ export const ResumeImage = ({
 				<path
 					d='M306.86,220.88l4.23-2.44c.86-.5,1.57-.1,1.57.9v4.89a3.49,3.49,0,0,1-1.57,2.72l-4.23,2.44c-.87.5-1.57.1-1.57-.91V223.6A3.46,3.46,0,0,1,306.86,220.88Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '308.975px 223.915px',
 					}}
 					id='eld9212opw8h9'
@@ -1380,7 +1380,7 @@ export const ResumeImage = ({
 				<path
 					d='M312.88,264.63l4.23-2.44c.87-.5,1.57-.09,1.57.91V268a3.46,3.46,0,0,1-1.57,2.72l-4.23,2.45c-.87.5-1.57.09-1.57-.91v-4.89A3.46,3.46,0,0,1,312.88,264.63Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '314.995px 267.68px',
 					}}
 					id='el90ku2ycgo6k'
@@ -1398,7 +1398,7 @@ export const ResumeImage = ({
 				<path
 					d='M336.35,251.07l4.23-2.44c.87-.5,1.57-.1,1.57.91v4.88a3.46,3.46,0,0,1-1.57,2.72l-4.23,2.44c-.87.51-1.57.1-1.57-.9v-4.89A3.46,3.46,0,0,1,336.35,251.07Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '338.465px 254.107px',
 					}}
 					id='elgpymt6a9asd'
@@ -1416,7 +1416,7 @@ export const ResumeImage = ({
 				<path
 					d='M359.82,237.51l4.23-2.44c.87-.5,1.57-.1,1.57.91v4.88a3.46,3.46,0,0,1-1.57,2.72L359.82,246c-.87.5-1.57.1-1.57-.9v-4.89A3.46,3.46,0,0,1,359.82,237.51Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '361.935px 240.535px',
 					}}
 					id='elg6y3idmhxl'
@@ -1488,7 +1488,7 @@ export const ResumeImage = ({
 				<path
 					d='M312.88,299.59l4.23-2.45c.87-.5,1.57-.09,1.57.91v4.89a3.46,3.46,0,0,1-1.57,2.72l-4.23,2.44c-.87.5-1.57.09-1.57-.91v-4.88A3.46,3.46,0,0,1,312.88,299.59Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '314.995px 302.62px',
 					}}
 					id='elnlrnq6zzyke'
@@ -1506,7 +1506,7 @@ export const ResumeImage = ({
 				<path
 					d='M336.35,286l4.23-2.45c.87-.5,1.57-.09,1.57.91v4.88a3.47,3.47,0,0,1-1.57,2.73l-4.23,2.44c-.87.5-1.57.09-1.57-.91v-4.88A3.46,3.46,0,0,1,336.35,286Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '338.465px 289.03px',
 					}}
 					id='elm37vtn1bfoj'
@@ -1524,7 +1524,7 @@ export const ResumeImage = ({
 				<path
 					d='M359.82,272.46l4.23-2.44c.87-.5,1.57-.09,1.57.91v4.88a3.48,3.48,0,0,1-1.57,2.73L359.82,281c-.87.5-1.57.09-1.57-.91v-4.88A3.48,3.48,0,0,1,359.82,272.46Z'
 					style={{
-						fill: '#705ECB',
+						fill: 'rgb(38, 42, 83)',
 						transformOrigin: '361.935px 275.51px',
 					}}
 					id='elx0zekm4edpa'

@@ -1,4 +1,5 @@
-import { LogIn, LogOut } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LogInIcon, LogOutIcon } from '@hugeicons/core-free-icons'
 import { useShallow } from 'zustand/shallow'
 
 import { usePuterStore } from '@/lib/puter'
@@ -15,14 +16,14 @@ export function AuthButton() {
 	if (auth.isAuthenticated)
 		return (
 			<Button variant='secondary' onClick={auth.signOut} disabled={isLoading}>
-				<LogOut />
+				<HugeiconsIcon icon={LogOutIcon} />
 				<span>Log Out</span>
 			</Button>
 		)
 
 	return (
 		<Button variant='primary' onClick={auth.signIn} disabled={isLoading}>
-			<LogIn />
+			<HugeiconsIcon icon={LogInIcon} />
 			<span>Log In</span>
 		</Button>
 	)

@@ -10,7 +10,8 @@ import {
 
 import type { Route } from './+types/root'
 import './app.css'
-import { House } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { House01Icon } from '@hugeicons/core-free-icons'
 import { useEffect } from 'react'
 
 import { PageWrapper } from '@/components/layout/PageWrapper'
@@ -69,9 +70,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 		<>
 			<Navbar />
 			<main className='mx-auto flex-center pt-16 sm:m-4'>
-				<div className='card card-shadow mx-auto w-fit p-8 text-center sm:max-w-full'>
+				<div className='mx-auto w-fit card p-8 text-center card-shadow sm:max-w-full'>
 					<div className='mb-6'>
-						<h2 className='mb-2 font-bold font-heading text-2xl'>{message}</h2>
+						<h2 className='mb-2 font-heading text-2xl font-bold'>{message}</h2>
 						<p>{details}</p>
 						{stack && (
 							<pre className='w-full overflow-x-auto p-4'>
@@ -80,7 +81,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 						)}
 					</div>
 					<Button onClick={() => navigate('/')} className='mx-auto'>
-						<House />
+						<HugeiconsIcon icon={House01Icon} />
 						Go Home
 					</Button>
 				</div>

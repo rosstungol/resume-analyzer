@@ -1,4 +1,10 @@
-import { ArrowUpRight, FileUp, Loader } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+	ArrowUpRight01Icon,
+	FileUpIcon,
+	LoaderIcon,
+	SquareArrowOutUpRightIcon,
+} from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 import { useShallow } from 'zustand/shallow'
 import { Divider } from '@/components/home/Divider'
@@ -50,8 +56,8 @@ export default function HomePage() {
 			setLoadingResumes(true)
 
 			try {
-				const resumes = (await kv.list('resume:*', true)) as KVItem[]
-				const parsedResumes = (resumes ?? []).flatMap((resume) => {
+				const items = (await kv.list('resume:*', true)) as KVItem[]
+				const parsedResumes = (items ?? []).flatMap((resume) => {
 					try {
 						return [JSON.parse(resume.value) as Resume]
 					} catch (e) {
@@ -60,6 +66,7 @@ export default function HomePage() {
 					}
 				})
 
+				parsedResumes.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
 				setResumes(parsedResumes)
 			} catch (error) {
 				console.error('Failed to load resumes:', error)
@@ -70,7 +77,7 @@ export default function HomePage() {
 			}
 		}
 
-		loadResumes()
+		void loadResumes()
 	}, [kv, auth.isAuthenticated])
 
 	if (auth.isAuthenticated)
@@ -81,29 +88,35 @@ export default function HomePage() {
 						<>
 							<AuthButton />
 							<LinkButton variant='primary' href='/upload'>
-								<FileUp />
+								<HugeiconsIcon icon={FileUpIcon} />
 								<span>Upload Resume</span>
 							</LinkButton>
 						</>
 					) : (
-						<Loader className='size-8 animate-spin text-accent-foreground' />
+						<HugeiconsIcon
+							icon={LoaderIcon}
+							className='size-8 animate-spin text-accent-foreground'
+						/>
 					)}
 				</Navbar>
 
 				<section className='my-8 lg:m-12'>
 					{loadingResumes && (
-						<Loader className='m-auto size-16 animate-spin text-accent-foreground' />
+						<HugeiconsIcon
+							icon={LoaderIcon}
+							className='m-auto size-16 animate-spin text-accent-foreground'
+						/>
 					)}
 
 					{!loadingResumes && resumes.length > 0 && (
 						<>
 							<div className='mb-4 flex flex-col-reverse items-center justify-between gap-4 md:flex-row'>
-								<h2 className='font-bold font-heading text-2xl'>
+								<h2 className='font-heading text-2xl font-bold'>
 									Resume Reviews
 								</h2>
 								<TextLink href='/wipe'>
 									<span className='font-semibold'>Manage Files</span>
-									<ArrowUpRight />
+									<HugeiconsIcon icon={ArrowUpRight01Icon} />
 								</TextLink>
 							</div>
 							<ResumeGrid resumes={resumes} />
@@ -125,16 +138,35 @@ export default function HomePage() {
 						<AuthButton />
 					</div>
 				) : (
-					<Loader className='size-8 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='size-8 animate-spin text-accent-foreground'
+					/>
 				)}
 			</Navbar>
 
 			{!isLoading && (
 				<>
 					<HeroSection />
-					<InstructionsSection />
 					<Divider />
-					<FeaturesSection />
+					<div className='mb-12 grid gap-6 lg:mx-8 lg:grid-cols-2'>
+						<InstructionsSection />
+						<FeaturesSection />
+					</div>
+					<p className='mb-8 text-center text-sm text-muted-foreground'>
+						<a
+							href='https://storyset.com/online'
+							target='_blank'
+							rel='noopener noreferrer'
+							className='flex-center gap-1'
+						>
+							<HugeiconsIcon
+								icon={SquareArrowOutUpRightIcon}
+								className='size-4'
+							/>
+							<span>Illustrations by Storyset</span>
+						</a>
+					</p>
 				</>
 			)}
 		</>

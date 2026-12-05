@@ -1,72 +1,49 @@
-import { SquareArrowOutUpRight } from 'lucide-react'
 import { useRef } from 'react'
 
 import { useIsVisible } from '@/hooks/useIsVisible'
 import { cn } from '@/lib/utils'
 
 export function FeaturesSection() {
-	const textRef = useRef<HTMLParagraphElement>(null)
-	const isVisible = useIsVisible(textRef)
+	const sectionRef = useRef<HTMLElement>(null)
+	const isVisible = useIsVisible(sectionRef)
 
 	return (
-		<>
-			<section
-				className={cn(
-					'card card-shadow mb-6 flex flex-col border-2 bg-card-highlight lg:mx-8 lg:flex-row lg:items-center',
-					'transition duration-200 ease-in',
-					isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-				)}
-			>
-				<div className='space-y-6 p-6 md:px-12 md:pt-12 md:pb-0 lg:p-12'>
-					<h3 className='heading-shadow mr-3 font-bold font-heading text-4xl text-accent-foreground text-stroke-sm sm:text-5xl'>
-						Your Resume, But Sharper
-					</h3>
-					<p ref={textRef} className='text-pretty text-xl sm:text-2xl'>
-						We break things down into the stuff that actually matters:
-					</p>
-					<ul className='text-pretty text-sm sm:text-lg'>
-						<li>
-							<strong>ATS Check</strong> – Can it pass the bots?
-						</li>
-						<li>
-							<strong>Tone and Style</strong> – Clear, clean, and easy to
-							follow?
-						</li>
-						<li>
-							<strong>Content</strong> – Strong impact or just filling space?
-						</li>
-						<li>
-							<strong>Structure</strong> – Smooth flow or hard to scan?
-						</li>
-						<li>
-							<strong>Skills Match</strong> – Do you fit the role on paper?
-						</li>
-					</ul>
-				</div>
-				<div className='m-3 h-fit w-fit rounded-lg border-2 bg-card p-6 sm:m-6 md:m-12 md:p-12 lg:w-1/2 lg:p-6 xl:my-auto xl:p-12'>
-					<h3 className='heading-shadow-sm mb-4 font-bold font-heading text-5xl text-ring text-stroke-sm'>
-						Polish it. Send it. Repeat.
-					</h3>
-					<p className='text-pretty text-lg xl:text-xl'>
-						A few small tweaks can go a long way. These are practical
-						suggestions you can apply right away, so your resume feels less like
-						a guess and more like a strategy. Let’s make your next application
-						your strongest one yet.
-					</p>
-				</div>
-			</section>
+		<section
+			ref={sectionRef}
+			className={cn(
+				'card bg-card-highlight p-6 card-shadow sm:p-10',
+				'transition duration-200 ease-in',
+				isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+			)}
+		>
+			<h2 className='mb-8 font-heading text-4xl font-bold text-balance heading-shadow sm:text-5xl'>
+				What We Actually Check
+			</h2>
 
-			<p className='text-center text-muted-foreground text-sm'>
-				<a
-					href='https://storyset.com/online'
-					target='_blank'
-					rel='noopener noreferrer'
-					className='flex-center gap-1'
-				>
-					<SquareArrowOutUpRight className='size-4' />
-					<span>Illustrations by Storyset</span>
-				</a>
+			<ul className='space-y-2 text-pretty sm:text-lg'>
+				<li>
+					<strong>ATS:</strong> does it survive the filter, or does it not
+					exist?
+				</li>
+				<li>
+					<strong>Tone:</strong> does it sound like you, or like a LinkedIn bio?
+				</li>
+				<li>
+					<strong>Content:</strong> evidence, or filler?
+				</li>
+				<li>
+					<strong>Structure:</strong> flow, or a wall of text?
+				</li>
+				<li>
+					<strong>Match:</strong> this job, or a different one?
+				</li>
+			</ul>
+
+			<p className='mt-8 text-pretty'>
+				Each suggestion comes with the line it applies to and the reason it's
+				dragging your score down. No "try to be more concise". You'll see the
+				before and after.
 			</p>
-		</>
+		</section>
 	)
 }

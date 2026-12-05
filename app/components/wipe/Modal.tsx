@@ -1,4 +1,5 @@
-import { Trash, X } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { TrashIcon, XIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../ui/Button'
@@ -6,10 +7,18 @@ import { Button } from '../ui/Button'
 type ModalProps = {
 	open: boolean
 	onClose: () => void
-	action: () => void
+	action: () => void | Promise<void>
+	busy?: boolean
+	error?: string | null
 }
 
-export function Modal({ open, onClose, action }: ModalProps) {
+export function Modal({
+	open,
+	onClose,
+	action,
+	busy = false,
+	error,
+}: ModalProps) {
 	const dialogRef = useRef<HTMLDialogElement | null>(null)
 	const [inputValue, setInputValue] = useState<string>('')
 
@@ -30,10 +39,13 @@ export function Modal({ open, onClose, action }: ModalProps) {
 		<dialog
 			ref={dialogRef}
 			onClose={onClose}
-			className='card card-shadow fade-in zoom-in backdrop:fade-in fixed m-auto max-w-80 starting:scale-95 animate-in justify-between rounded-lg p-8 starting:opacity-0 duration-200 backdrop:animate-in backdrop:bg-black/20 backdrop:starting:opacity-0 backdrop:backdrop-blur-sm backdrop:duration-300 sm:max-w-96'
+			onCancel={(event) => {
+				if (busy) event.preventDefault()
+			}}
+			className='fixed m-auto max-w-80 animate-in justify-between card rounded-lg p-8 card-shadow duration-200 fade-in zoom-in backdrop:animate-in backdrop:bg-black/20 backdrop:backdrop-blur-sm backdrop:duration-300 backdrop:fade-in sm:max-w-96 starting:scale-95 starting:opacity-0 backdrop:starting:opacity-0'
 		>
 			<div className='mb-4'>
-				<h2 className='mb-2 font-bold font-heading text-2xl'>Delete Data</h2>
+				<h2 className='mb-2 font-heading text-2xl font-bold'>Delete Data</h2>
 				<p className='text-pretty'>
 					Are you sure about deleting all data? This is an irreversible action.
 				</p>
@@ -44,28 +56,29 @@ export function Modal({ open, onClose, action }: ModalProps) {
 					type='text'
 					value={inputValue}
 					onChange={(e) => setInputValue(e.target.value)}
-					className='form-input w-full'
+					className='w-full form-input'
 				/>
 			</div>
+			{error && <p className='mb-4 text-sm text-destructive'>{error}</p>}
 			<Button
 				type='button'
 				variant='destructive'
 				className='w-full'
-				disabled={!isConfirmationValid}
+				disabled={!isConfirmationValid || busy}
 				onClick={() => {
-					action()
-					dialogRef.current?.close()
+					void action()
 				}}
 			>
-				<Trash />
-				Delete All Files
+				<HugeiconsIcon icon={TrashIcon} />
+				{busy ? 'Deleting...' : 'Delete All Files'}
 			</Button>
 			<button
 				type='button'
 				onClick={() => dialogRef.current?.close()}
 				className='absolute top-3 right-3 cursor-pointer'
+				disabled={busy}
 			>
-				<X />
+				<HugeiconsIcon icon={XIcon} />
 			</button>
 		</dialog>
 	)

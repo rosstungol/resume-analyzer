@@ -16,6 +16,7 @@ export type Resume = {
 	companyName: string
 	jobTitle: string
 	resumePath: string
+	createdAt?: number
 	feedback: Feedback | null
 }
 

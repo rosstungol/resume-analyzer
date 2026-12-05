@@ -1,4 +1,4 @@
-import { cn, scoreColor } from '@/lib/utils'
+import { cn, normalizeScore, scoreColor } from '@/lib/utils'
 
 type ScoreCircleProps = {
 	score: number
@@ -6,9 +6,7 @@ type ScoreCircleProps = {
 }
 
 export function ScoreCircle({ score, size }: ScoreCircleProps) {
-	const clampedScore = Number.isFinite(score)
-		? Math.max(0, Math.min(100, score))
-		: 0
+	const clampedScore = normalizeScore(score)
 	const radius = 40
 	const stroke = 10
 	const normalizedRadius = radius - stroke / 2
@@ -51,7 +49,7 @@ export function ScoreCircle({ score, size }: ScoreCircleProps) {
 					<div className='text-stroke-sm'>
 						<p
 							className={cn(
-								'heading-shadow-sm font-bold',
+								'font-bold',
 								size === 'sm' ? 'text-4xl' : 'text-6xl'
 							)}
 							style={{ color: scoreColor(clampedScore) }}

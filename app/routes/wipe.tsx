@@ -1,4 +1,11 @@
-import { ArrowLeft, FileText, House, Loader, Trash } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	FileTextIcon,
+	House01Icon,
+	LoaderIcon,
+	TrashIcon,
+} from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useShallow } from 'zustand/shallow'
@@ -29,49 +36,68 @@ export default function WipePage() {
 		auth.isAuthenticated
 	)
 	const [openModal, setOpenModal] = useState(false)
+	const [deleting, setDeleting] = useState(false)
+	const [deleteError, setDeleteError] = useState<string | null>(null)
+
+	const loadFiles = async (fallback: FSItem[] = []) => {
+		setLoadingFiles(true)
+
+		try {
+			const loadedFiles = (await fs.readDir('./')) as FSItem[]
+			setFiles(loadedFiles ?? fallback)
+		} catch (error) {
+			console.error('Failed to load files:', error)
+			setFiles(fallback)
+		} finally {
+			setLoadingFiles(false)
+		}
+	}
 
 	useEffect(() => {
-		let cancelled = false
-
 		if (!auth.isAuthenticated) {
 			setFiles([])
 			setLoadingFiles(false)
 			return
 		}
 
-		const loadFiles = async () => {
-			setLoadingFiles(true)
-
-			try {
-				const files = (await fs.readDir('./')) as FSItem[]
-
-				if (!cancelled) setFiles(files)
-			} catch (error) {
-				console.error('Failed to load files:', error)
-
-				if (!cancelled) setFiles([])
-			} finally {
-				if (!cancelled) setLoadingFiles(false)
-			}
-		}
-
-		loadFiles()
-
-		return () => {
-			cancelled = true
-		}
+		void loadFiles()
 	}, [auth.isAuthenticated, fs])
 
 	const handleDelete = async () => {
-		const loadFiles = async () => {
-			const files = (await fs.readDir('./')) as FSItem[]
-			setFiles(files)
+		if (files.length === 0) return
+
+		setDeleting(true)
+		setDeleteError(null)
+
+		try {
+			const flushed = await kv.flush()
+			if (!flushed) {
+				setDeleteError('Failed to clear stored reviews. No files were deleted.')
+				return
+			}
+
+			const results = await Promise.allSettled(
+				files.map((file) => fs.delete(file.path))
+			)
+			const failedFiles = files.filter(
+				(_, index) => results[index]?.status === 'rejected'
+			)
+			if (failedFiles.length > 0) {
+				setDeleteError(
+					`Failed to delete ${failedFiles.length} file${failedFiles.length === 1 ? '' : 's'}.`
+				)
+				await loadFiles(failedFiles)
+				return
+			}
+
+			setOpenModal(false)
+			await loadFiles()
+		} catch (err) {
+			console.error('Failed to wipe data:', err)
+			setDeleteError('Failed to wipe data. Please try again.')
+		} finally {
+			setDeleting(false)
 		}
-
-		await Promise.all(files.map((file) => fs.delete(file.path)))
-
-		await kv.flush()
-		await loadFiles()
 	}
 
 	if (error) {
@@ -79,15 +105,15 @@ export default function WipePage() {
 			<>
 				<Navbar />
 				<main className='mx-auto flex-center pt-16 sm:m-4'>
-					<div className='card card-shadow mx-auto w-fit p-8 text-center sm:max-w-full'>
+					<div className='mx-auto w-fit card p-8 text-center card-shadow sm:max-w-full'>
 						<div className='mb-6'>
-							<h2 className='mb-2 font-bold font-heading text-2xl'>
+							<h2 className='mb-2 font-heading text-2xl font-bold'>
 								Something went wrong
 							</h2>
 							<p>{error}</p>
 						</div>
 						<Button onClick={() => navigate('/')} className='mx-auto'>
-							<House />
+							<HugeiconsIcon icon={House01Icon} />
 							Go Home
 						</Button>
 					</div>
@@ -108,15 +134,21 @@ export default function WipePage() {
 						<AuthButton />
 						<Button
 							variant='destructive'
-							onClick={() => setOpenModal(true)}
-							disabled={files.length === 0}
+							onClick={() => {
+								setDeleteError(null)
+								setOpenModal(true)
+							}}
+							disabled={files.length === 0 || deleting}
 						>
-							<Trash />
+							<HugeiconsIcon icon={TrashIcon} />
 							Delete All Files
 						</Button>
 					</>
 				) : (
-					<Loader className='size-8 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='size-8 animate-spin text-accent-foreground'
+					/>
 				)}
 			</Navbar>
 
@@ -125,25 +157,30 @@ export default function WipePage() {
 					open={openModal}
 					onClose={() => setOpenModal(false)}
 					action={handleDelete}
+					busy={deleting}
+					error={deleteError}
 				/>
 			)}
 
 			<section className='my-8 lg:m-12'>
 				{loadingFiles && (
-					<Loader className='m-auto size-16 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='m-auto size-16 animate-spin text-accent-foreground'
+					/>
 				)}
 
 				{!loadingFiles && files.length > 0 && (
 					<>
 						<div className='mb-4 flex flex-col-reverse items-center justify-between gap-4 md:flex-row'>
 							<div>
-								<h2 className='font-bold font-heading text-2xl'>
+								<h2 className='font-heading text-2xl font-bold'>
 									Existing Files
 								</h2>
 							</div>
 							<p className='font-semibold text-muted-foreground'>
 								<TextLink href='/'>
-									<ArrowLeft />
+									<HugeiconsIcon icon={ArrowLeft01Icon} />
 									<span className='font-semibold'>Back to home</span>
 								</TextLink>
 							</p>
@@ -154,12 +191,12 @@ export default function WipePage() {
 								{auth.user?.username}
 							</span>
 						</h3>
-						<div className='card card-shadow p-6 lg:p-10'>
+						<div className='card p-6 card-shadow lg:p-10'>
 							<div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
 								{files.map((file) => (
 									<div key={file.id} className='flex gap-1'>
 										<div className='size-6'>
-											<FileText />
+											<HugeiconsIcon icon={FileTextIcon} />
 										</div>
 										<p className='line-clamp-3'>{file.name}</p>
 									</div>

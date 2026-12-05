@@ -1,32 +1,22 @@
-import { cn } from '@/lib/utils'
+import { cn, scoreTier } from '@/lib/utils'
+
+const TIERS = {
+	excellent: { text: 'Excellent', color: 'bg-success' },
+	good: { text: 'Good', color: 'bg-warning' },
+	poor: { text: 'Needs work', color: 'bg-destructive' },
+}
 
 export function ScoreBadge({ score }: { score: number }) {
-	const clampedScore = Number.isFinite(score)
-		? Math.max(0, Math.min(100, score))
-		: 0
-
-	let badgeText = ''
-	let badgeColor = ''
-
-	if (clampedScore > 69) {
-		badgeText = 'Excellent'
-		badgeColor = 'bg-success'
-	} else if (clampedScore > 49) {
-		badgeText = 'Good'
-		badgeColor = 'bg-warning'
-	} else {
-		badgeText = 'Needs work'
-		badgeColor = 'bg-destructive'
-	}
+	const { text, color } = TIERS[scoreTier(score)]
 
 	return (
 		<div
 			className={cn(
-				'inline-block h-fit w-fit rounded-full px-2 py-1 font-semibold text-stroke-sm text-white text-xs',
-				badgeColor
+				'inline-block h-fit w-fit rounded-full px-2 py-1 text-xs font-semibold text-white',
+				color
 			)}
 		>
-			<p className='text-stroke-sm'>{badgeText}</p>
+			<p className='text-stroke-sm'>{text}</p>
 		</div>
 	)
 }

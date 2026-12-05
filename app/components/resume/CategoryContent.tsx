@@ -27,15 +27,15 @@ export function CategoryContent({ tips }: { tips: Tip[] }) {
 						className={cn(
 							'flex flex-col gap-2 rounded-lg border-2 p-4',
 							item.type === 'good'
-								? 'border-success bg-teal-50'
-								: 'border-warning bg-amber-50'
+								? 'border-success bg-success/10'
+								: 'border-warning bg-warning/10'
 						)}
 					>
 						<div className='flex gap-2 md:items-center'>
 							<div className='py-0.5'>
 								<StatusIcon type={item.type} />
 							</div>
-							<p className='font-semibold text-xl'>{item.tip}</p>
+							<p className='text-xl font-semibold'>{item.tip}</p>
 						</div>
 						<p>{item.explanation}</p>
 					</div>
