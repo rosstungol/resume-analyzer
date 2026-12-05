@@ -101,7 +101,8 @@ void main() {
 
   vec2 center = uResolution * 0.5;
   float reach = length(center);
-  float shown = smoothstep(uReveal * (reach + uCellSize * 2.0), uReveal * (reach + uCellSize * 2.0) - uCellSize * 2.0, length(pos - center));
+  float revealRadius = uReveal * (reach + uCellSize * 2.0);
+  float shown = 1.0 - smoothstep(revealRadius - uCellSize * 2.0, revealRadius, length(pos - center));
   shown = uReveal >= 1.0 ? 1.0 : shown;
 
   float fade = 1.0;
@@ -168,8 +169,17 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
 const link = (gl: WebGL2RenderingContext) => {
 	const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX)
 	const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT)
+	if (!vertex || !fragment) {
+		if (vertex) gl.deleteShader(vertex)
+		if (fragment) gl.deleteShader(fragment)
+		return null
+	}
 	const program = gl.createProgram()
-	if (!vertex || !fragment || !program) return null
+	if (!program) {
+		gl.deleteShader(vertex)
+		gl.deleteShader(fragment)
+		return null
+	}
 	gl.attachShader(program, vertex)
 	gl.attachShader(program, fragment)
 	gl.linkProgram(program)
@@ -187,6 +197,8 @@ const link = (gl: WebGL2RenderingContext) => {
 	}
 	return { program, uniforms }
 }
+
+type Shader = NonNullable<ReturnType<typeof link>>
 
 const colorCache = new Map<string, [number, number, number]>()
 
@@ -278,6 +290,7 @@ export type CursorGridProps = {
 	intro?: boolean
 	lightMode?: boolean
 	dpr?: number
+	onReady?: () => void
 	children?: ReactNode
 	className?: string
 	style?: CSSProperties
@@ -307,6 +320,7 @@ export function CursorGrid({
 	intro = true,
 	lightMode = false,
 	dpr,
+	onReady,
 	children,
 	className = '',
 	style,
@@ -340,7 +354,6 @@ export function CursorGrid({
 		dpr,
 	}
 	const settingsRef = useRef(settings)
-	settingsRef.current = settings
 
 	useEffect(() => {
 		const container = containerRef.current
@@ -353,19 +366,39 @@ export function CursorGrid({
 			stencil: false,
 		})
 		if (!container || !canvas || !gl) return undefined
-		const shader = link(gl)
-		if (!shader) return undefined
-		const u = shader.uniforms
-		const vao = gl.createVertexArray()
-		const stateTexture = gl.createTexture()
-		gl.bindTexture(gl.TEXTURE_2D, stateTexture)
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+		let shader!: Shader
+		let u!: Shader['uniforms']
+		let vao: WebGLVertexArrayObject | null = null
+		let stateTexture: WebGLTexture | null = null
+		let contextLost = false
 
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		const initResources = () => {
+			const nextShader = link(gl)
+			if (!nextShader) return false
+			const nextVao = gl.createVertexArray()
+			const nextTexture = gl.createTexture()
+			if (!nextVao || !nextTexture) {
+				if (nextVao) gl.deleteVertexArray(nextVao)
+				if (nextTexture) gl.deleteTexture(nextTexture)
+				gl.deleteProgram(nextShader.program)
+				return false
+			}
+			gl.bindTexture(gl.TEXTURE_2D, nextTexture)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+			gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+			shader = nextShader
+			u = nextShader.uniforms
+			vao = nextVao
+			stateTexture = nextTexture
+			return true
+		}
+		if (!initResources()) return undefined
+
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+		let reduce = motion.matches
 		const view = { width: 1, height: 1, ratio: 1, cellSize: 0 }
 		const grid = { cols: 0, rows: 0, offX: 0, offY: 0 }
 		const pointer = { x: 0, y: 0, inside: false }
@@ -384,11 +417,14 @@ export function CursorGrid({
 		let visible = true
 		let dirty = true
 
+		const getRatio = (s: Settings) =>
+			Math.min(s.dpr || window.devicePixelRatio || 1, 2)
+
 		const rebuild = () => {
 			const s = settingsRef.current
 			view.width = Math.max(1, container.clientWidth)
 			view.height = Math.max(1, container.clientHeight)
-			view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2)
+			view.ratio = getRatio(s)
 			canvas.width = Math.max(1, Math.round(view.width * view.ratio))
 			canvas.height = Math.max(1, Math.round(view.height * view.ratio))
 			const size = s.cellSize
@@ -513,6 +549,7 @@ export function CursorGrid({
 		}
 
 		const draw = () => {
+			if (contextLost) return
 			const s = settingsRef.current
 			const ratio = view.ratio
 			gl.viewport(0, 0, canvas.width, canvas.height)
@@ -575,7 +612,7 @@ export function CursorGrid({
 
 		const frame = (now: number) => {
 			raf = 0
-			if (!visible || document.hidden) return
+			if (contextLost || !visible || document.hidden) return
 			const s = settingsRef.current
 			const dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60
 			last = now
@@ -636,7 +673,7 @@ export function CursorGrid({
 		}
 
 		function wake() {
-			if (!raf && visible && !document.hidden) {
+			if (!raf && visible && !document.hidden && !contextLost) {
 				last = 0
 				raf = requestAnimationFrame(frame)
 			}
@@ -686,6 +723,32 @@ export function CursorGrid({
 
 		const onVisibility = () => wake()
 
+		const onMotionChange = () => {
+			reduce = motion.matches
+			if (reduce) {
+				pulses.length = 0
+				waves.fill(0)
+				dirty = true
+			}
+			wake()
+		}
+
+		const onContextLost = (event: Event) => {
+			event.preventDefault()
+			contextLost = true
+			cancelAnimationFrame(raf)
+			raf = 0
+		}
+
+		const onContextRestored = () => {
+			if (!initResources()) return
+			contextLost = false
+			view.cellSize = 0
+			rebuild()
+			draw()
+			wake()
+		}
+
 		const resizeObserver = new ResizeObserver(() => {
 			rebuild()
 			draw()
@@ -701,6 +764,9 @@ export function CursorGrid({
 		window.addEventListener('pointerdown', onPointerDown, { passive: true })
 		document.documentElement.addEventListener('pointerleave', onPointerLeave)
 		document.addEventListener('visibilitychange', onVisibility)
+		motion.addEventListener('change', onMotionChange)
+		canvas.addEventListener('webglcontextlost', onContextLost)
+		canvas.addEventListener('webglcontextrestored', onContextRestored)
 		rebuild()
 		if (introClock < 1)
 			pulses.push({
@@ -711,9 +777,10 @@ export function CursorGrid({
 			})
 		draw()
 		wake()
+		onReady?.()
 		wakeRef.current = () => {
 			const s = settingsRef.current
-			if (s.cellSize !== view.cellSize) rebuild()
+			if (s.cellSize !== view.cellSize || getRatio(s) !== view.ratio) rebuild()
 			dirty = true
 			draw()
 			wake()
@@ -731,6 +798,9 @@ export function CursorGrid({
 				onPointerLeave
 			)
 			document.removeEventListener('visibilitychange', onVisibility)
+			motion.removeEventListener('change', onMotionChange)
+			canvas.removeEventListener('webglcontextlost', onContextLost)
+			canvas.removeEventListener('webglcontextrestored', onContextRestored)
 			gl.deleteTexture(stateTexture)
 			gl.deleteVertexArray(vao)
 			gl.deleteProgram(shader.program)
@@ -740,6 +810,7 @@ export function CursorGrid({
 	}, [])
 
 	useEffect(() => {
+		settingsRef.current = settings
 		wakeRef.current?.()
 	})
 
