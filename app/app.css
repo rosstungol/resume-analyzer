@@ -65,7 +65,7 @@
 	--destructive: oklch(0.68 0.2031 34.3);
 	--border: var(--foreground);
 	--input: oklch(92.3% 0.003 48.717);
-	--ring: rgb(255, 227, 227);
+	--ring: oklch(0.22 0.08 264);
 	--radius: 0.625rem;
 	--shadow-card: rgb(255, 160, 160);
 	--text-stroke: oklch(37.4% 0.01 67.558);
