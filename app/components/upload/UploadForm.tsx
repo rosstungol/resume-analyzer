@@ -189,11 +189,8 @@ export function UploadForm() {
 					return
 				}
 
-				if (storedData === null) {
-					await fail('Error: Failed to save analysis')
-					return
-				}
-
+				// A failed write can still land late, so keep the PDF until the
+				// record is confirmed.
 				uploadedPath = undefined
 				setStatusText('Error: Could not confirm analysis was saved')
 				setIsProcessingError(true)
