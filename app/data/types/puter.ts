@@ -57,7 +57,7 @@ export type AIResponse = {
 		refusal: null | string
 		annotations: unknown[]
 	}
-	logprobs: null | unknown
+	logprobs: unknown
 	finish_reason: string
 	usage: {
 		type: string

@@ -1,6 +1,7 @@
-import { CircleX } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleXIcon } from '@hugeicons/core-free-icons'
 import { useCallback } from 'react'
-import { useDropzone } from 'react-dropzone'
+import { useDropzone, type FileRejection } from 'react-dropzone'
 
 import { formatSize } from '@/lib/utils'
 
@@ -8,12 +9,14 @@ type FileUploaderProps = {
 	inputId: string
 	file: File | null
 	onFileSelect: (file: File | null) => void
+	onFileError?: (message: string) => void
 }
 
 export function FileUploader({
 	inputId,
 	file,
 	onFileSelect,
+	onFileError,
 }: FileUploaderProps) {
 	const onDrop = useCallback(
 		(acceptedFiles: File[]) => {
@@ -23,8 +26,17 @@ export function FileUploader({
 		[onFileSelect]
 	)
 
+	const onDropRejected = useCallback(
+		(rejections: FileRejection[]) => {
+			const message = rejections[0]?.errors[0]?.message
+			if (message) onFileError?.(message)
+		},
+		[onFileError]
+	)
+
 	const { getRootProps, getInputProps } = useDropzone({
 		onDrop,
+		onDropRejected,
 		multiple: false,
 		accept: { 'application/pdf': ['.pdf'] },
 		maxSize: 20 * 1024 * 1024,
@@ -34,13 +46,13 @@ export function FileUploader({
 		<div {...getRootProps()}>
 			<input {...getInputProps()} id={inputId} />
 
-			<div className='form-input w-full cursor-pointer'>
+			<div className='w-full cursor-pointer form-input'>
 				{file ? (
-					<div className='relative h-48 flex-center flex-col'>
-						<h3 className='line-clamp-2 text-balance font-heading font-semibold text-2xl'>
+					<div className='relative flex-center h-48 flex-col'>
+						<h3 className='line-clamp-2 font-heading text-2xl font-semibold text-balance'>
 							{file.name}
 						</h3>
-						<p className='text-muted-foreground text-sm'>
+						<p className='text-sm text-muted-foreground'>
 							{formatSize(file.size)}
 						</p>
 						<button
@@ -53,14 +65,14 @@ export function FileUploader({
 								onFileSelect?.(null)
 							}}
 						>
-							<CircleX aria-hidden='true' />
+							<HugeiconsIcon icon={CircleXIcon} aria-hidden='true' />
 						</button>
 					</div>
 				) : (
-					<div className='h-48 flex-center flex-col'>
-						<h3 className='font-heading font-semibold text-2xl'>Upload</h3>
+					<div className='flex-center h-48 flex-col'>
+						<h3 className='font-heading text-2xl font-semibold'>Upload</h3>
 						<p>Click to upload or drag and drop</p>
-						<p className='text-muted-foreground text-sm'>PDF (max 20 MB)</p>
+						<p className='text-sm text-muted-foreground'>PDF (max 20 MB)</p>
 					</div>
 				)}
 			</div>

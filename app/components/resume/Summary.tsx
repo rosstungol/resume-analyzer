@@ -1,4 +1,5 @@
 import type { Feedback } from '@/data/types'
+import { normalizeScore } from '@/lib/utils'
 import { ScoreBadge } from '../ui/ScoreBadge'
 import { ScoreCircle } from '../ui/ScoreCircle'
 
@@ -12,12 +13,14 @@ function Category({ title, score }: CategoryProps) {
 		<div>
 			<div className='flex justify-between'>
 				<div>
-					<h3 className='font-heading font-semibold text-lg'>{title}</h3>
+					<h3 className='font-heading text-lg font-semibold'>{title}</h3>
 					<ScoreBadge score={score} />
 				</div>
 				<p className='flex items-center gap-1 font-heading'>
-					<span className='font-semibold text-2xl'>{score}</span>
-					<span className='text-muted-foreground text-xs'>/ 100</span>
+					<span className='text-2xl font-semibold'>
+						{normalizeScore(score)}
+					</span>
+					<span className='text-xs text-muted-foreground'>/ 100</span>
 				</p>
 			</div>
 		</div>
@@ -35,14 +38,14 @@ export function Summary({
 }) {
 	return (
 		<div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
-			<div className='card card-shadow flex-center flex-col p-8'>
+			<div className='flex-center flex-col card p-8 card-shadow'>
 				<ScoreCircle score={feedback.overallScore} size='lg' />
-				<h3 className='line-clamp-2 font-heading font-semibold text-2xl'>
+				<h3 className='line-clamp-2 font-heading text-2xl font-semibold'>
 					{jobTitle}
 				</h3>
 				<p className='line-clamp-2 text-muted-foreground'>{companyName}</p>
 			</div>
-			<div className='card card-shadow p-8'>
+			<div className='card p-8 card-shadow'>
 				<ul className='space-y-4'>
 					<li>
 						<Category

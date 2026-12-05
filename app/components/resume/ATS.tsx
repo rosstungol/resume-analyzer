@@ -1,6 +1,12 @@
-import { BadgeAlert, BadgeCheck, BadgeX } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+	BadgeAlertIcon,
+	BadgeCheckIcon,
+	BadgeXIcon,
+} from '@hugeicons/core-free-icons'
 
 import type { Tip } from '@/data/types'
+import { normalizeScore, scoreTier } from '@/lib/utils'
 
 type ATSProps = {
 	score: number
@@ -13,38 +19,51 @@ export function ATS({ score, tips }: ATSProps) {
 		id: ++index,
 	}))
 
-	const normalizedScore = Math.max(0, Math.min(100, Math.round(score)))
+	const normalizedScore = normalizeScore(score)
+	const tier = scoreTier(normalizedScore)
 	const iconSrc =
-		normalizedScore > 69 ? (
-			<BadgeCheck aria-hidden='true' className='size-10 text-success' />
-		) : normalizedScore > 49 ? (
-			<BadgeAlert aria-hidden='true' className='size-10 text-warning' />
+		tier === 'excellent' ? (
+			<HugeiconsIcon
+				icon={BadgeCheckIcon}
+				aria-hidden='true'
+				className='size-10 text-success'
+			/>
+		) : tier === 'good' ? (
+			<HugeiconsIcon
+				icon={BadgeAlertIcon}
+				aria-hidden='true'
+				className='size-10 text-warning'
+			/>
 		) : (
-			<BadgeX aria-hidden='true' className='size-10 text-destructive' />
+			<HugeiconsIcon
+				icon={BadgeXIcon}
+				aria-hidden='true'
+				className='size-10 text-destructive'
+			/>
 		)
 	const subtitle =
-		normalizedScore > 69
+		tier === 'excellent'
 			? 'Great Job!'
-			: normalizedScore > 49
+			: tier === 'good'
 				? 'Good Start'
 				: 'Needs Improvement'
 
 	return (
-		<div className='card card-shadow p-8'>
+		<div className='card p-8 card-shadow'>
 			<div className='mb-6 flex items-center gap-2 md:gap-4'>
 				<div className='size-10'>{iconSrc}</div>
 				<div>
 					<h2 className='flex items-center gap-1 font-heading'>
-						<span className='font-semibold text-2xl'>
+						<span className='text-2xl font-semibold'>
 							ATS Score - {normalizedScore}
 						</span>
-						<span className='text-muted-foreground text-sm'>/ 100</span>
+						<span className='text-sm text-muted-foreground'>/ 100</span>
 					</h2>
 				</div>
 			</div>
 
 			<div className='mb-6'>
-				<h3 className='mb-2 font-semibold text-xl'>{subtitle}</h3>
+				<h3 className='mb-2 text-xl font-semibold'>{subtitle}</h3>
 				<p className='mb-4'>
 					This score represents how well your resume is likely to perform in
 					Applicant Tracking Systems used by employers.
@@ -55,9 +74,17 @@ export function ATS({ score, tips }: ATSProps) {
 						<div key={item.id} className='flex items-start gap-2'>
 							<div className='size-6'>
 								{item.type === 'good' ? (
-									<BadgeCheck aria-hidden='true' className='text-success' />
+									<HugeiconsIcon
+										icon={BadgeCheckIcon}
+										aria-hidden='true'
+										className='text-success'
+									/>
 								) : (
-									<BadgeAlert aria-hidden='true' className='text-warning' />
+									<HugeiconsIcon
+										icon={BadgeAlertIcon}
+										aria-hidden='true'
+										className='text-warning'
+									/>
 								)}
 							</div>
 
@@ -67,7 +94,7 @@ export function ATS({ score, tips }: ATSProps) {
 				</div>
 			</div>
 
-			<p className='text-muted-foreground text-sm'>
+			<p className='text-sm text-muted-foreground'>
 				Keep refining your resume to improve your chances of getting past ATS
 				filters and into the hands of recruiters.
 			</p>

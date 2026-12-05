@@ -1,4 +1,9 @@
-import { ArrowLeft, Loader, SquareArrowOutUpRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	LoaderIcon,
+	SquareArrowOutUpRightIcon,
+} from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { useShallow } from 'zustand/shallow'
@@ -10,6 +15,7 @@ import { Summary } from '@/components/resume/Summary'
 import { AuthButton } from '@/components/ui/AuthButton'
 import { LinkButton } from '@/components/ui/LinkButton'
 import { TextLink } from '@/components/ui/TextLink'
+import { feedbackSchema } from '@/data/schemas'
 import type { ResumeFeedbackData } from '@/data/types'
 import { usePuterStore } from '@/lib/puter'
 
@@ -23,12 +29,17 @@ export function meta() {
 	]
 }
 
-const INITIAL_RESUME_DATA = {
+const INITIAL_RESUME_DATA: ResumeFeedbackData = {
 	fileUrl: null,
 	companyName: '',
 	jobTitle: '',
 	feedback: null,
 }
+
+type ResumeState =
+	| { status: 'loading' }
+	| { status: 'missing' }
+	| { status: 'ready'; data: ResumeFeedbackData }
 
 export default function ResumePage() {
 	const { auth, fs, isLoading, kv } = usePuterStore(
@@ -41,11 +52,12 @@ export default function ResumePage() {
 	)
 
 	const { id } = useParams()
-	const [resumeFeedbackData, setResumeFeedbackData] =
-		useState<ResumeFeedbackData>(INITIAL_RESUME_DATA)
+	const [resumeState, setResumeState] = useState<ResumeState>({
+		status: 'loading',
+	})
 
 	useEffect(() => {
-		setResumeFeedbackData(INITIAL_RESUME_DATA)
+		setResumeState({ status: 'loading' })
 
 		if (isLoading || !auth.isAuthenticated || !id) return
 
@@ -56,12 +68,26 @@ export default function ResumePage() {
 			try {
 				const resume = await kv.get(`resume:${id}`)
 
-				if (!resume || !active) return
+				if (!active) return
+				if (!resume) {
+					setResumeState({ status: 'missing' })
+					return
+				}
 
 				const data = JSON.parse(resume)
+				const parsedFeedback = feedbackSchema.safeParse(data.feedback)
+				if (!parsedFeedback.success) {
+					setResumeState({ status: 'missing' })
+					return
+				}
+
 				const resumeBlob = await fs.read(data.resumePath)
 
-				if (!resumeBlob || !active) return
+				if (!active) return
+				if (!resumeBlob) {
+					setResumeState({ status: 'missing' })
+					return
+				}
 
 				const pdfBlob = new Blob([resumeBlob], { type: 'application/pdf' })
 				objectUrl = URL.createObjectURL(pdfBlob)
@@ -71,19 +97,22 @@ export default function ResumePage() {
 					return
 				}
 
-				setResumeFeedbackData((prev) => ({
-					...prev,
-					jobTitle: data.jobTitle,
-					companyName: data.companyName,
-					fileUrl: objectUrl,
-					feedback: data.feedback,
-				}))
+				setResumeState({
+					status: 'ready',
+					data: {
+						jobTitle: data.jobTitle ?? '',
+						companyName: data.companyName ?? '',
+						fileUrl: objectUrl,
+						feedback: parsedFeedback.data,
+					},
+				})
 			} catch (error) {
 				console.error('Failed to load resume:', error)
+				if (active) setResumeState({ status: 'missing' })
 			}
 		}
 
-		loadResume()
+		void loadResume()
 
 		return () => {
 			active = false
@@ -94,6 +123,9 @@ export default function ResumePage() {
 	if (!isLoading && !auth.isAuthenticated) {
 		return <Navigate to='/' replace />
 	}
+
+	const resumeFeedbackData =
+		resumeState.status === 'ready' ? resumeState.data : INITIAL_RESUME_DATA
 
 	return (
 		<>
@@ -107,32 +139,50 @@ export default function ResumePage() {
 								variant='primary'
 								fileRoute
 							>
-								<SquareArrowOutUpRight />
+								<HugeiconsIcon icon={SquareArrowOutUpRightIcon} />
 								<span>View Resume</span>
 							</LinkButton>
 						)}
 					</>
 				) : (
-					<Loader className='size-8 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='size-8 animate-spin text-accent-foreground'
+					/>
 				)}
 			</Navbar>
 
 			<section className='my-8 lg:m-12'>
-				{isLoading && (
-					<Loader className='m-auto size-16 animate-spin text-accent-foreground' />
+				{(isLoading || resumeState.status === 'loading') && (
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='m-auto size-16 animate-spin text-accent-foreground'
+					/>
 				)}
 
-				{!isLoading && resumeFeedbackData.feedback && (
+				{!isLoading && resumeState.status === 'missing' && (
+					<div className='mx-auto w-fit card p-8 text-center card-shadow'>
+						<h2 className='mb-2 font-heading text-2xl font-bold'>
+							Resume not found
+						</h2>
+						<p className='mb-4 text-muted-foreground'>
+							This review is missing or no longer valid.
+						</p>
+						<TextLink href='/'>Back to home</TextLink>
+					</div>
+				)}
+
+				{!isLoading && resumeState.status === 'ready' && (
 					<>
 						<div className='mb-4 flex flex-col-reverse items-center justify-between gap-4 md:flex-row'>
 							<div>
-								<h2 className='font-bold font-heading text-2xl'>
+								<h2 className='font-heading text-2xl font-bold'>
 									Resume Review
 								</h2>
 							</div>
 							<p className='font-semibold text-muted-foreground'>
 								<TextLink href='/'>
-									<ArrowLeft />
+									<HugeiconsIcon icon={ArrowLeft01Icon} />
 									<span className='font-semibold'>Back to home</span>
 								</TextLink>
 							</p>
@@ -142,13 +192,13 @@ export default function ResumePage() {
 							<Summary
 								companyName={resumeFeedbackData.companyName}
 								jobTitle={resumeFeedbackData.jobTitle}
-								feedback={resumeFeedbackData.feedback}
+								feedback={resumeFeedbackData.feedback!}
 							/>
 							<ATS
-								score={resumeFeedbackData.feedback.ATS.score || 0}
-								tips={resumeFeedbackData.feedback.ATS.tips}
+								score={resumeFeedbackData.feedback!.ATS.score}
+								tips={resumeFeedbackData.feedback!.ATS.tips}
 							/>
-							<Details feedback={resumeFeedbackData.feedback} />
+							<Details feedback={resumeFeedbackData.feedback!} />
 						</div>
 					</>
 				)}

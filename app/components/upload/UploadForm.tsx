@@ -1,9 +1,15 @@
-import { ArrowLeft, FileSearchCorner, FileUp, ListRestart } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	FileSearchCornerIcon,
+	FileUpIcon,
+	ListRestartIcon,
+} from '@hugeicons/core-free-icons'
 import { type SyntheticEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useShallow } from 'zustand/shallow'
 
-import { uploadFormSchema } from '@/data/schemas'
+import { feedbackSchema, uploadFormSchema } from '@/data/schemas'
 import type { UploadFormData } from '@/data/types'
 import type { AIResponse } from '@/data/types/puter'
 import { usePuterStore } from '@/lib/puter'
@@ -73,88 +79,139 @@ export function UploadForm() {
 		file: File
 	}) => {
 		setIsProcessing(true)
-		setStatusText('Uploading file...')
-
-		const uploadedFile = await fs.upload([file])
-
-		if (!uploadedFile) {
-			setStatusText('Error: Failed to upload file')
-			setIsProcessingError(true)
-			return
-		}
-
-		setStatusText('Preparing data...')
-
-		const uuid = crypto.randomUUID()
-		const data = {
-			id: uuid,
-			resumePath: uploadedFile.path,
-			companyName,
-			jobTitle,
-			jobDescription,
-			feedback: '',
-		}
-
-		setStatusText('Analyzing...')
-
-		let feedback: AIResponse | undefined
+		setIsProcessingError(false)
+		let uploadedPath: string | undefined
 
 		try {
-			feedback = await ai.feedback(
-				uploadedFile.path,
-				prepareInstructions({ jobTitle, jobDescription })
-			)
+			setStatusText('Uploading file...')
+			const uploadedFile = await fs.upload([file])
+			if (!uploadedFile) {
+				setStatusText('Error: Failed to upload file')
+				setIsProcessingError(true)
+				return
+			}
+			uploadedPath = uploadedFile.path
+			const fail = async (message: string) => {
+				if (uploadedPath) {
+					try {
+						await fs.delete(uploadedPath)
+					} catch (cleanupErr) {
+						console.error('Failed to clean up uploaded file:', cleanupErr)
+					}
+				}
+				setStatusText(message)
+				setIsProcessingError(true)
+			}
+
+			setStatusText('Analyzing...')
+			let feedback: AIResponse | undefined
+			try {
+				feedback = await ai.feedback(
+					uploadedFile.path,
+					prepareInstructions({ jobTitle, jobDescription })
+				)
+			} catch (err) {
+				console.error('Failed to analyze resume:', err)
+			}
+
+			if (!feedback) {
+				await fail('Error: Failed to analyze resume')
+				return
+			}
+
+			const feedbackText =
+				typeof feedback.message.content === 'string'
+					? feedback.message.content
+					: Array.isArray(feedback.message.content)
+						? feedback.message.content.find(
+								(part): part is { text: string } =>
+									typeof part === 'object' &&
+									part !== null &&
+									typeof (part as Record<string, unknown>).text === 'string'
+							)?.text
+						: undefined
+
+			if (!feedbackText) {
+				await fail('Error: Empty response from AI')
+				return
+			}
+
+			let parsedFeedback
+			try {
+				const cleanedText = feedbackText
+					.trim()
+					.replace(/^```(?:json)?\s*/i, '')
+					.replace(/\s*```$/, '')
+				parsedFeedback = feedbackSchema.safeParse(JSON.parse(cleanedText))
+			} catch (err) {
+				console.error('Failed to parse AI feedback:', err, feedbackText)
+				await fail('Error: Failed to parse AI response')
+				return
+			}
+
+			if (!parsedFeedback.success) {
+				console.error('Invalid AI feedback:', parsedFeedback.error)
+				await fail('Error: AI response was missing required fields')
+				return
+			}
+
+			const uuid = crypto.randomUUID()
+			const key = `resume:${uuid}`
+			const data = {
+				id: uuid,
+				resumePath: uploadedFile.path,
+				companyName,
+				jobTitle,
+				createdAt: Date.now(),
+				feedback: parsedFeedback.data,
+			}
+
+			setStatusText('Saving analysis...')
+			let savedData: boolean | undefined
+			try {
+				savedData = await kv.set(key, JSON.stringify(data))
+			} catch (err) {
+				console.error('Failed to save analysis:', err)
+			}
+
+			if (!savedData) {
+				let storedData: string | null | undefined
+				try {
+					storedData = await kv.get(key)
+				} catch (err) {
+					console.error('Failed to confirm saved analysis:', err)
+				}
+
+				if (storedData) {
+					uploadedPath = undefined
+					setStatusText('Analysis complete. Redirecting...')
+					void navigate(`/resume/${uuid}`)
+					return
+				}
+
+				// A failed write can still land late, so keep the PDF until the
+				// record is confirmed.
+				uploadedPath = undefined
+				setStatusText('Error: Could not confirm analysis was saved')
+				setIsProcessingError(true)
+				return
+			}
+
+			uploadedPath = undefined
+			setStatusText('Analysis complete. Redirecting...')
+			void navigate(`/resume/${uuid}`)
 		} catch (err) {
-			console.error('Failed to analyze resume:', err)
-		}
-
-		if (!feedback) {
-			setStatusText('Error: Failed to analyze resume')
+			console.error('Failed to process resume:', err)
+			if (uploadedPath) {
+				try {
+					await fs.delete(uploadedPath)
+				} catch (cleanupErr) {
+					console.error('Failed to clean up uploaded file:', cleanupErr)
+				}
+			}
+			setStatusText('Error: Something went wrong. Please try again.')
 			setIsProcessingError(true)
-			return
 		}
-
-		const feedbackText =
-			typeof feedback.message.content === 'string'
-				? feedback.message.content
-				: Array.isArray(feedback.message.content)
-					? feedback.message.content.find(
-							(part): part is { text: string } =>
-								typeof part === 'object' &&
-								part !== null &&
-								typeof (part as Record<string, unknown>).text === 'string'
-						)?.text
-					: undefined
-
-		if (!feedbackText) {
-			setStatusText('Error: Empty response from AI')
-			setIsProcessingError(true)
-			return
-		}
-
-		try {
-			const cleanedText = feedbackText
-				.trim()
-				.replace(/^```(?:json)?\s*/i, '')
-				.replace(/\s*```$/, '')
-			data.feedback = JSON.parse(cleanedText)
-		} catch (err) {
-			console.error('Failed to parse AI feedback:', err, feedbackText)
-			setStatusText('Error: Failed to parse AI response')
-			setIsProcessingError(true)
-			return
-		}
-
-		const savedData = await kv.set(`resume:${uuid}`, JSON.stringify(data))
-
-		if (!savedData) {
-			setStatusText('Error: Failed to save analysis')
-			setIsProcessingError(true)
-			return
-		}
-
-		setStatusText('Analysis complete. Redirecting...')
-		navigate(`/resume/${uuid}`)
 	}
 
 	const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
@@ -181,13 +238,13 @@ export function UploadForm() {
 		const { companyName, jobTitle, jobDescription, file } = formData
 
 		if (dataValidation.success)
-			handleAnalyze({ companyName, jobTitle, jobDescription, file })
+			void handleAnalyze({ companyName, jobTitle, jobDescription, file })
 	}
 
 	if (isProcessing)
 		return (
-			<div className='card card-shadow mx-auto w-fit min-w-80 space-y-4 p-8 text-center'>
-				<h2 className='font-heading font-semibold text-2xl'>{statusText}</h2>
+			<div className='mx-auto w-fit min-w-80 space-y-4 card p-8 text-center card-shadow'>
+				<h2 className='font-heading text-2xl font-semibold'>{statusText}</h2>
 				{!isProcessingError ? (
 					<div className='m-auto size-60'>
 						<ResumeImage />
@@ -203,7 +260,7 @@ export function UploadForm() {
 						}}
 						className='mx-auto'
 					>
-						<FileUp />
+						<HugeiconsIcon icon={FileUpIcon} />
 						<span>Retry Upload</span>
 					</Button>
 				)}
@@ -214,19 +271,19 @@ export function UploadForm() {
 		<>
 			<div className='mb-4 flex flex-col-reverse items-center justify-between gap-4 md:flex-row'>
 				<div>
-					<h2 className='font-bold font-heading text-2xl'>
+					<h2 className='font-heading text-2xl font-bold'>
 						Upload your resume
 					</h2>
 				</div>
 				<p className='font-semibold text-muted-foreground'>
 					<TextLink href='/'>
-						<ArrowLeft />
+						<HugeiconsIcon icon={ArrowLeft01Icon} />
 						<span className='font-semibold'>Back to home</span>
 					</TextLink>
 				</p>
 			</div>
 
-			<div className='card card-shadow p-6 lg:p-10'>
+			<div className='card p-6 card-shadow lg:p-10'>
 				<form
 					id='upload-form'
 					onSubmit={handleSubmit}
@@ -239,7 +296,7 @@ export function UploadForm() {
 								formErrors.companyName ? 'mb-4' : 'mb-11'
 							)}
 						>
-							<label htmlFor='companyName' className='font-semibold text-sm'>
+							<label htmlFor='companyName' className='text-sm font-semibold'>
 								Company Name
 							</label>
 							<input
@@ -252,7 +309,7 @@ export function UploadForm() {
 								className='form-input'
 							/>
 							{formErrors.companyName && (
-								<p className='text-destructive text-sm'>
+								<p className='text-sm text-destructive'>
 									{formErrors.companyName}
 								</p>
 							)}
@@ -263,7 +320,7 @@ export function UploadForm() {
 								formErrors.jobTitle ? 'mb-4' : 'mb-11'
 							)}
 						>
-							<label htmlFor='jobTitle' className='font-semibold text-sm'>
+							<label htmlFor='jobTitle' className='text-sm font-semibold'>
 								Job Title
 							</label>
 							<input
@@ -276,16 +333,16 @@ export function UploadForm() {
 								className='form-input'
 							/>
 							{formErrors.jobTitle && (
-								<p className='text-destructive text-sm'>
+								<p className='text-sm text-destructive'>
 									{formErrors.jobTitle}
 								</p>
 							)}
 						</div>
 						<div className='flex flex-col gap-2'>
-							<label htmlFor='jobDescription' className='font-semibold text-sm'>
+							<label htmlFor='jobDescription' className='text-sm font-semibold'>
 								Job Description
 							</label>
-							<p className='text-muted-foreground text-sm'>
+							<p className='text-sm text-muted-foreground'>
 								Copy the entire job description from the job posting and paste
 								it here.
 							</p>
@@ -296,10 +353,10 @@ export function UploadForm() {
 								placeholder='Job summary, responsibilities, requirements'
 								value={formData.jobDescription}
 								onChange={handleChange}
-								className='form-input flex-1 resize-none'
+								className='flex-1 resize-none form-input'
 							/>
 							{formErrors.jobDescription && (
-								<p className='text-destructive text-sm'>
+								<p className='text-sm text-destructive'>
 									{formErrors.jobDescription}
 								</p>
 							)}
@@ -307,16 +364,19 @@ export function UploadForm() {
 					</div>
 					<div className='flex flex-1 flex-col justify-between gap-4'>
 						<div className='flex flex-col gap-2'>
-							<label htmlFor='uploader' className='font-semibold text-sm'>
+							<label htmlFor='uploader' className='text-sm font-semibold'>
 								Upload Resume
 							</label>
 							<FileUploader
 								inputId='uploader'
 								file={formData.file}
 								onFileSelect={handleFileSelect}
+								onFileError={(message) =>
+									setFormErrors((prev) => ({ ...prev, file: message }))
+								}
 							/>
 							{formErrors.file && (
-								<p className='text-destructive text-sm'>{formErrors.file}</p>
+								<p className='text-sm text-destructive'>{formErrors.file}</p>
 							)}
 						</div>
 						<div
@@ -333,7 +393,7 @@ export function UploadForm() {
 									setFormErrors({})
 								}}
 							>
-								<ListRestart />
+								<HugeiconsIcon icon={ListRestartIcon} />
 								<span className='hidden sm:inline'>Reset</span>
 							</Button>
 							<Button
@@ -342,7 +402,7 @@ export function UploadForm() {
 								className='flex-1'
 								disabled={isProcessing}
 							>
-								<FileSearchCorner />
+								<HugeiconsIcon icon={FileSearchCornerIcon} />
 								<span>Analyze Resume</span>
 							</Button>
 						</div>

@@ -1,4 +1,5 @@
-import { Loader } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LoaderIcon } from '@hugeicons/core-free-icons'
 import { Navigate } from 'react-router'
 import { useShallow } from 'zustand/shallow'
 
@@ -35,13 +36,19 @@ export default function UploadPage() {
 				{!isLoading && auth.isAuthenticated ? (
 					<AuthButton />
 				) : (
-					<Loader className='size-8 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='size-8 animate-spin text-accent-foreground'
+					/>
 				)}
 			</Navbar>
 
 			<section className='my-8 lg:m-12'>
 				{isLoading && (
-					<Loader className='m-auto size-16 animate-spin text-accent-foreground' />
+					<HugeiconsIcon
+						icon={LoaderIcon}
+						className='m-auto size-16 animate-spin text-accent-foreground'
+					/>
 				)}
 
 				{!isLoading && auth.isAuthenticated && <UploadForm />}

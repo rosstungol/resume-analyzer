@@ -10,12 +10,12 @@ export function Navbar({ children }: { children?: ReactNode }) {
 	return (
 		<nav
 			className={cn(
-				'card card-shadow flex h-fit w-full flex-col items-center justify-between py-2 md:min-h-18 md:flex-row md:px-5',
+				'flex h-fit w-full flex-col items-center justify-between card py-2 card-shadow md:min-h-18 md:flex-row md:px-5',
 				auth.isAuthenticated && 'gap-4'
 			)}
 		>
 			<Link to='/'>
-				<h1 className='heading-shadow font-black font-heading text-4xl text-accent-foreground text-stroke'>
+				<h1 className='font-heading text-4xl font-black text-accent-foreground text-stroke'>
 					resmyze
 				</h1>
 			</Link>
